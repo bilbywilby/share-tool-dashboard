@@ -25,7 +25,7 @@ fi
 cd ~/share-tool-dashboard/backend
 if ! pgrep -f "uvicorn main:app" > /dev/null; then
     source .venv/bin/activate
-    uvicorn main:app --reload --host 0.0.0.0 --port 8000 &
+    uvicorn main:app --reload --host 0.0.0.0 --port 8000 > backend.log 2>uvicorn main:app --reload --host 0.0.0.0 --port 80001 &
     sleep 3
 fi
 
