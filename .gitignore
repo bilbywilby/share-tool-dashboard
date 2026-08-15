@@ -12,3 +12,7 @@ docker/pgdata/
 
 *.log
 *.jsonl
+
+*.log
+*.jsonl
+master-runner.log
