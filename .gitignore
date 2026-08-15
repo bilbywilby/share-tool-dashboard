@@ -1,23 +1,47 @@
+# Dependencies
 node_modules/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+env/
+.env
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Build outputs
 dist/
 build/
-.env
-.env.*
-__pycache__/
-*.pyc
-.venv/
-.pytest_cache/
-*.backup.*.tgz
-docker/pgdata/
+*.egg-info/
+.DS_Store
 
-*.log
-*.jsonl
-
+# Logs
 *.log
 *.jsonl
 master-runner.log
+backend.log
+frontend.log
 
-*.log
-*.jsonl
-master-runner.log
+# Backups
 *.bak
+
+# Database
+*.db
+*.sqlite
+
+# Docker
+docker/.env
+
+# Misc
+.env.local
+.env.*.local
+coverage/
+.nyc_output/

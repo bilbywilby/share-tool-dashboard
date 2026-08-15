@@ -3,6 +3,7 @@ set -euo pipefail
 
 cd ~/share-tool-dashboard
 
+# Generate .env if missing
 if [ ! -f .env ]; then
     python3 -c "
 import secrets
@@ -18,18 +19,26 @@ fi
 
 export $(grep -v '^#' .env | xargs)
 
+# Start Redis if available
 if command -v redis-server &> /dev/null; then
     redis-server --daemonize yes || true
 fi
 
+# Start Backend
 cd ~/share-tool-dashboard/backend
 if ! pgrep -f "uvicorn main:app" > /dev/null; then
     source .venv/bin/activate
-    uvicorn main:app --reload --host 0.0.0.0 --port 8000 > backend.log 2>uvicorn main:app --reload --host 0.0.0.0 --port 80001 &
+    nohup uvicorn main:app --reload --host 0.0.0.0 --port 8000 > backend.log 2>&1 &
     sleep 3
 fi
 
+# Start Frontend
 cd ~/share-tool-dashboard
 if ! pgrep -f "vite" > /dev/null; then
-    npm run dev &
+    nohup npm run dev > frontend.log 2>&1 &
 fi
+
+echo "✅ Services started:"
+echo "  - Backend: http://localhost:8000"
+echo "  - Frontend: http://localhost:5173"
+echo "  - API Docs: http://localhost:8000/docs"
