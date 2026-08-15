@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 .env
 *.log
+backend_logs.jsonl
+.env
+typescipt

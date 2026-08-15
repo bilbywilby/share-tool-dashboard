@@ -2,3 +2,5 @@ fastapi==0.115.0
 uvicorn[standard]==0.32.0
 pydantic==2.9.2
 websockets==13.1
+requests==2.34.2
+python-dotenv==1.2.2
