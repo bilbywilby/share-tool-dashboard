@@ -5,6 +5,7 @@ import asyncio
 import json
 import re
 import socket
+import subprocess
 from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
@@ -53,7 +54,6 @@ def check_port(port: int) -> bool:
         return False
 
 async def get_git_status() -> str:
-    import subprocess as sp
     try:
         result = await asyncio.create_subprocess_exec(
             "git", "status", "--short",
