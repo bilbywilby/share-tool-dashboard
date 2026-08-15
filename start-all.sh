@@ -1,20 +1,35 @@
 #!/bin/bash
-set -e
+set -euo pipefail
 
-BASE_DIR="$HOME/share-tool-dashboard"
+cd ~/share-tool-dashboard
 
-echo "Starting Backend..."
-cd "$BASE_DIR/backend"
-bash -c "source venv/bin/activate && nohup python3 backend_api.py > $BASE_DIR/backend.log 2>&1 &"
-sleep 3
+if [ ! -f .env ]; then
+    python3 -c "
+import secrets
+with open('.env', 'w') as f:
+    f.write('DATABASE_URL=sqlite:///./share_tool.db\n')
+    f.write(f'SECRET_KEY={secrets.token_urlsafe(32)}\n')
+    f.write('PORT=8000\n')
+    f.write('DB_USER=sharetool\n')
+    f.write('DB_PASSWORD=local_dev_pass\n')
+    f.write('DB_NAME=sharetool\n')
+"
+fi
 
-echo "Starting Frontend..."
-cd "$BASE_DIR/frontend"
-nohup npm run dev -- --host 0.0.0.0 > $BASE_DIR/frontend.log 2>&1 &
-sleep 5
+export $(grep -v '^#' .env | xargs)
 
-echo ""
-echo "=== Workspace Ready ==="
-echo "Backend:  http://localhost:8000"
-echo "Frontend: http://localhost:5173"
-echo "Swagger:  http://localhost:8000/docs"
+if command -v redis-server &> /dev/null; then
+    redis-server --daemonize yes || true
+fi
+
+cd ~/share-tool-dashboard/backend
+if ! pgrep -f "uvicorn main:app" > /dev/null; then
+    source .venv/bin/activate
+    uvicorn main:app --reload --host 0.0.0.0 --port 8000 &
+    sleep 3
+fi
+
+cd ~/share-tool-dashboard
+if ! pgrep -f "vite" > /dev/null; then
+    npm run dev &
+fi

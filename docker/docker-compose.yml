@@ -1,30 +1,47 @@
+version: '3.8'
 services:
-  backend:
+  api:
     build:
       context: ..
-      dockerfile: docker/Dockerfile.backend
-    container_name: dashboard-backend
+      dockerfile: docker/Dockerfile.api
     ports:
-      - "8000:8000"
+      - "${API_PORT:-8000}:8000"
+    environment:
+      - DATABASE_URL=postgresql://${DB_USER:-sharetool}:${DB_PASSWORD:-local_dev_pass}@db:5432/${DB_NAME:-sharetool}
+      - REDIS_URL=redis://redis:6379
+      - CORS_ORIGINS=["http://localhost:${FE_PORT:-5173}"]
+    depends_on:
+      - db
+      - redis
     volumes:
-      - ../backend:/app
-    networks:
-      - dashboard-net
+      - ../backend:/app/backend
 
   frontend:
     build:
       context: ..
       dockerfile: docker/Dockerfile.frontend
-    container_name: dashboard-frontend
     ports:
-      - "5173:5173"
-    volumes:
-      - ../frontend:/app
+      - "${FE_PORT:-5173}:5173"
     depends_on:
-      - backend
-    networks:
-      - dashboard-net
+      - api
+    volumes:
+      - ../src:/app/src
 
-networks:
-  dashboard-net:
-    driver: bridge
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=${DB_USER:-sharetool}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-local_dev_pass}
+      - POSTGRES_DB=${DB_NAME:-sharetool}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+
+volumes:
+  pgdata:
