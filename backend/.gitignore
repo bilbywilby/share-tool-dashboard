@@ -19,3 +19,8 @@ logs/
 # OS
 .DS_Store
 Thumbs.db
+
+.env
+.jwt_secret
+share_tool.db
+*.db
