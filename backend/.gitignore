@@ -1,0 +1,21 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment
+.venv/
+*.egg-info/
+dist/
+build/
+
+# Secrets (tracked once intentionally)
+.jwt_secret
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db

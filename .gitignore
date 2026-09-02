@@ -45,3 +45,12 @@ docker/.env
 .env.*.local
 coverage/
 .nyc_output/
+backend/.env
+backend/.env.local
+!backend/.env.example
+
+# Backend secrets
+backend/.jwt_secret
+backend/.env
+backend/.env.local
+!backend/.env.example
